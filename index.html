@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b0e17">
 <title>iField Auth</title>
 <style>
 :root{--bg:#0b0e17;--card:#1a2038;--text:#e8eaf6;--muted:#9aa3c7;--line:#2f3760;--accent:#6c8cff}
@@ -19,6 +22,10 @@ button{cursor:pointer}
 .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .code{font:700 2rem ui-monospace,monospace;color:var(--accent);letter-spacing:3px;cursor:pointer}
 .row{display:flex;gap:8px;align-items:center}
+.bar{height:5px;border-radius:5px;background:var(--accent);margin-top:8px;transition:width 1s linear}
+.row button{width:auto}
+select{font-size:16px;padding:10px;width:100%;border-radius:12px;background:var(--card);color:var(--text)}
+summary{padding:10px 0}
 .muted{color:var(--muted);font-size:.85rem}
 #msg{position:sticky;top:8px;text-align:center;color:#34d399;min-height:1.4em}
 </style>
@@ -41,6 +48,20 @@ button{cursor:pointer}
     <input id="name" placeholder="Название">
     <input id="secret" type="password" placeholder="Ключ Base32 или ссылка otpauth://" autocomplete="off">
     <button id="add" class="primary">Добавить</button>
+  </details>
+  <details>
+    <summary>⚙️ Настройки</summary>
+    <label class="muted">Автоблокировка
+      <select id="autolock"><option value="30">30 секунд</option><option value="120">2 минуты</option><option value="300">5 минут</option></select>
+    </label>
+    <label class="muted">Коды на экране
+      <select id="hide"><option value="0">показывать</option><option value="1">скрывать (копировать нажатием)</option></select>
+    </label>
+    <p class="muted">Смена мастер-пароля</p>
+    <input id="oldPass" type="password" placeholder="Текущий пароль" autocomplete="off">
+    <input id="newPass" type="password" placeholder="Новый пароль (от 10 символов)" autocomplete="off">
+    <input id="newPass2" type="password" placeholder="Повторите новый" autocomplete="off">
+    <button id="change">Сменить пароль</button>
   </details>
   <button id="export">Сохранить зашифрованную копию</button>
   <button id="importBtn">Восстановить из копии</button>
