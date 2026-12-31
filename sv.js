@@ -1,5 +1,5 @@
-const CACHE = 'ifield-auth-v2';
-const FILES = ['./', 'index.html', 'app.js'];
+const CACHE = 'ifield-auth-v3';
+const FILES = ['./', 'index.html', 'app.js', 'manifest.json', 'icon.png'];
 self.addEventListener('install', e =>
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))));
 // сначала сеть, чтобы обновления доходили, без сети берём из кэша
