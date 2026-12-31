@@ -198,6 +198,36 @@ $('add').onclick = async () => {
   $('name').value = $('secret').value = '';
   say('Добавлено'); render();
 };
+$('scan').onclick = () => {
+  if (typeof jsQR !== 'function') return say('Нет файла jsQR.js в репозитории');
+  $('qrFile').click();
+};
+$('qrFile').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 1200 / Math.max(img.width, img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * k);
+    canvas.height = Math.round(img.height * k);
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const found = jsQR(pixels.data, canvas.width, canvas.height);
+    if (!found) return say('QR не найден, снимите ближе и ровнее');
+    const a = found.data.startsWith('otpauth://totp/') && parseInput('', found.data);
+    if (!a) return say('Это не QR для 2FA (TOTP)');
+    if (!key) return say('Приложение заблокировано, войдите и повторите');
+    if (accounts.some(x => x.secret === a.secret)) return say('Такой ключ уже есть');
+    accounts.push(a);
+    await save();
+    say('Добавлено: ' + a.name); render();
+  } catch (err) {
+    say('Не удалось прочитать изображение');
+  }
+};
 $('export').onclick = async () => {
   const url = URL.createObjectURL(new Blob([await seal(accounts)], { type: 'application/json' }));
   const link = document.createElement('a');
