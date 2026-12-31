@@ -28,11 +28,22 @@ select{font-size:16px;padding:10px;width:100%;border-radius:12px;background:var(
 summary{padding:10px 0}
 .muted{color:var(--muted);font-size:.85rem}
 #msg{position:sticky;top:8px;text-align:center;color:#34d399;min-height:1.4em}
+
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#8b5cf6);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:#fff;box-shadow:0 4px 15px #6c8cff55}
+h2{display:flex;align-items:center;gap:10px}
+body{background:radial-gradient(1000px 500px at 50% -10%,#2a2f5e 0,transparent 60%),var(--bg);min-height:100vh}
+.primary,.bar{background:linear-gradient(90deg,var(--accent),#8b5cf6)}
+.item{box-shadow:0 10px 25px #0006}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+details{background:#161b2e;border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin:12px 0}
+#wipe{background:#f8717122;border-color:#f87171;color:#f87171;margin-top:20px}
+footer{text-align:center;margin-top:30px;font-size:.85rem;color:var(--muted)}
+footer a{color:#8b5cf6;font-weight:600;text-decoration:none}
 </style>
 </head>
 <body>
 <main>
-<h2>🔐 iField Auth</h2>
+<h2><span class="logo">2FA</span>iField Auth</h2>
 <div id="msg"></div>
 <section id="lock">
   <p id="lockText" class="muted"></p>
@@ -69,6 +80,7 @@ summary{padding:10px 0}
   <button id="lockNow">Заблокировать</button>
 </section>
 <button id="wipe">Удалить все данные</button>
+<footer>iField_lab by <a href="https://github.com/i-field" target="_blank" rel="noopener">Kiiashko Roman</a></footer>
 </main>
 <script src="app.js"></script>
 </body>
