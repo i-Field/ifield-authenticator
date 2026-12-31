@@ -6,6 +6,15 @@ const b64 = b => btoa(Array.from(new Uint8Array(b), c => String.fromCharCode(c))
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 let accounts = [], key = null, salt = null, timer = null, idle = Date.now(), msgTimer;
 
+const SETTINGS = 'ifield_auth_settings';
+const prefs = { autolock: 120, hide: false };
+try {
+  const s = JSON.parse(localStorage.getItem(SETTINGS)) || {};
+  if ([30, 120, 300].includes(s.autolock)) prefs.autolock = s.autolock;
+  prefs.hide = !!(s.hide || s.hideCodes);
+} catch (e) {}
+const expired = () => Date.now() - idle > prefs.autolock * 1000;
+
 function say(text) {
   $('msg').textContent = text;
   clearTimeout(msgTimer);
@@ -79,23 +88,33 @@ async function render() {
     title.style.flex = '1';
     const del = document.createElement('button');
     del.textContent = '🗑';
-    del.style.width = 'auto';
     del.onclick = async () => {
       if (!confirm('Удалить «' + a.name + '»?')) return;
       accounts = accounts.filter(x => x !== a);
       await save(); render();
     };
-    top.append(title, del);
+    const edit = document.createElement('button');
+    edit.textContent = '✏️';
+    edit.onclick = async () => {
+      const name = prompt('Новое название:', a.name);
+      if (!key || !name || !name.trim()) return;
+      a.name = name.trim().slice(0, 100);
+      await save(); render();
+    };
+    top.append(title, edit, del);
     const c = document.createElement('div');
     c.className = 'code';
     const half = code.length / 2;
-    c.textContent = code.slice(0, half) + ' ' + code.slice(half);
+    c.textContent = prefs.hide ? '••• •••' : code.slice(0, half) + ' ' + code.slice(half);
     c.onclick = () => navigator.clipboard.writeText(code)
       .then(() => say('Код скопирован'), () => say('Не удалось скопировать'));
     const left = document.createElement('div');
     left.className = 'muted';
     left.textContent = 'осталось ' + (a.period - Math.floor(Date.now() / 1000) % a.period) + ' с';
-    item.append(top, c, left);
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.width = (a.period - Math.floor(Date.now() / 1000) % a.period) / a.period * 100 + '%';
+    item.append(top, c, left, bar);
     rows.push(item);
   }
   if (key) $('list').replaceChildren(...rows);
@@ -106,6 +125,7 @@ function showLock() {
   clearInterval(timer);
   $('list').replaceChildren();
   $('search').value = $('name').value = $('secret').value = '';
+  $('oldPass').value = $('newPass').value = $('newPass2').value = '';
   const fresh = !localStorage.getItem(VAULT);
   $('lockText').textContent = fresh
     ? 'Придумайте мастер-пароль (от 10 символов). Восстановить его нельзя.'
@@ -144,7 +164,7 @@ async function unlock() {
     idle = Date.now();
     await render();
     clearInterval(timer);
-    timer = setInterval(() => Date.now() - idle > 120000 ? showLock() : render(), 1000);
+    timer = setInterval(() => expired() ? showLock() : render(), 1000);
   } catch (e) {
     key = null;
     say('Неверный пароль или повреждённые данные');
@@ -216,7 +236,34 @@ $('wipe').onclick = () => {
 };
 ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => idle = Date.now()));
 document.addEventListener('visibilitychange', () => {
-  if (key && !document.hidden && Date.now() - idle > 120000) showLock();
+  if (key && !document.hidden && expired()) showLock();
 });
+$('autolock').value = String(prefs.autolock);
+$('hide').value = prefs.hide ? '1' : '0';
+$('autolock').onchange = $('hide').onchange = () => {
+  prefs.autolock = Number($('autolock').value);
+  prefs.hide = $('hide').value === '1';
+  localStorage.setItem(SETTINGS, JSON.stringify(prefs));
+  render();
+};
+$('change').onclick = async () => {
+  const p = $('newPass').value;
+  if (p.length < 10) return say('Новый пароль: минимум 10 символов');
+  if (p !== $('newPass2').value) return say('Новые пароли не совпадают');
+  const stored = localStorage.getItem(VAULT);
+  const box = JSON.parse(stored);
+  try {
+    await open_(box, await deriveKey($('oldPass').value, unb64(box.salt)));
+  } catch (e) {
+    return say('Текущий пароль неверный');
+  }
+  const newSalt = crypto.getRandomValues(new Uint8Array(16));
+  const newKey = await deriveKey(p, newSalt);
+  if (!key) return say('Приложение заблокировано, войдите снова');
+  key = newKey; salt = newSalt;
+  await save();
+  $('oldPass').value = $('newPass').value = $('newPass2').value = '';
+  say('Пароль изменён. Сохраните новую копию!');
+};
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 showLock();
