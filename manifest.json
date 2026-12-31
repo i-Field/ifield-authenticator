@@ -1,0 +1,15 @@
+{
+ "name": "iField Auth",
+ "short_name": "iField Auth",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0b0e17",
+ "theme_color": "#0b0e17",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
